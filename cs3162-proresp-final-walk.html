@@ -874,9 +874,16 @@ a{color:#7fb7ff}
           fill: on ? '#3fb0c9' : '#1b2130', stroke: '#46506a', 'stroke-width': 1, 'data-rung': r.key,
           'data-on': on ? 1 : 0 }));
       });
+      // The legend explains every mark in every state: a carrier's caller still gets a red edge over a false claim,
+      // so the red-edge line stays when the outlet does not pick, and the carrier's place off the ladder is said
+      // beside the ladder, right of the shortest rung.
+      if (!m.picks) {
+        svg.appendChild(label(252, 258, 'not on the ladder: a common carrier carries others’ speech',
+          { anchor: 'start', size: 10.5, fill: '#9fb0d0' }));
+      }
       svg.appendChild(label(280, 284, m.picks
         ? 'red edge: can be sued for this message · dashes: picks what goes out'
-        : 'a common carrier carries other people’s speech, so it is not on the ladder',
+        : 'red edge: can be sued for this message',
       { size: 10.5, fill: '#9fb0d0' }));
 
       ledger.innerHTML = '';
