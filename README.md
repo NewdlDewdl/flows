@@ -1,13 +1,16 @@
-# Flows
+# Shelf
 
-Three interval-timer HTML flows for movement work — built for Rohin, hosted via GitHub Pages for stable Safari rendering.
+Movement flows, earlier sessions, protocols, study walks and notes, served by GitHub Pages at
+https://newdldewdl.github.io/shelf/. This repository was called `flows` until 2026-12-18; old
+`/flows/` links forward here.
 
-Live: **https://newdldewdl.github.io/flows/**
+The front page shows the four movement timers to anyone. Everything else, the catalog included,
+is sealed: it opens in the browser with the shelf key (AES-GCM-256, key stretched with
+PBKDF2-SHA256, 600,000 rounds). Nothing sealed can be read from this repository.
 
-- **Hip Awakening** — ~48 min, late-night, parasympathetic ending (sleep prep). Hip-focused.
-- **The Centering Primer** — ~35 min, daytime, sympathetic ending (cold splash, walk into the day). Hip bloom + HIIT cascade.
-- **The Upper Recovery** — ~20 min, anytime, parasympathetic ending. Cervical + thoracic + scapular focus with light hip reset.
+- `index.html`: the front page.
+- `f-*.html`: sealed pages (earlier sessions, programs and plans), opened by the shelf key.
+- `c-*.html` and the other short-named pages: cards sealed with their own keys.
+- Everything else: timers and study walks.
 
-Each timer runs offline once loaded (audio chimes via Web Audio API, wake-lock to prevent screen sleep, dark warm theme).
-
-Source files are in `~/fitness-program/` on Rohin's Mac. Routing rules and design rationale live in `~/.claude/projects/-/memory/feedback_contortion_session_setup.md`.
+The pages are built by a tool kept elsewhere; this repository holds only what is served.

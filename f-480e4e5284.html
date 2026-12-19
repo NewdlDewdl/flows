@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark">
+<title>Shelf</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#0b0a09;color:#efe7d8;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+.box{max-width:400px;margin:0 auto;padding:22vh 24px 40px}
+.eye{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#8d8474;margin:0 0 10px}
+h1{font-family:"Iowan Old Style","Hoefler Text",Georgia,serif;font-weight:400;font-size:30px;line-height:1.1;margin:0 0 10px;color:#f4ecdd}
+p{font-size:15px;line-height:1.5;color:#b9b0a1;margin:0 0 18px}
+form{display:flex;gap:8px}
+input{flex:1;min-width:0;background:#141210;border:1px solid #3a342c;color:#efe7d8;border-radius:10px;padding:12px;font-size:16px}
+input:focus{outline:2px solid #d9a35b;outline-offset:1px;border-color:#d9a35b}
+button,.btn{background:#d9a35b;color:#17120b;border:0;border-radius:10px;padding:12px 16px;font-size:15px;font-weight:650;cursor:pointer;text-decoration:none;display:inline-block}
+.err{color:#ef9a8f;min-height:22px;font-size:14px;margin:10px 0 0}
+a{color:#d9a35b}
+.back{display:inline-block;margin-top:26px;font-size:14px}
+#pdf{display:none}
+#pdf .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.ghost{background:#141210;color:#efe7d8;border:1px solid #3a342c}
+</style>
+</head>
+<body>
+<main class="box">
+  <p class="eye">Shelf</p>
+  <div id="lock">
+    <h1>Sealed page</h1>
+    <p id="msg">Open it from your shelf, or paste the shelf key or link.</p>
+    <form id="f" autocomplete="off"><input id="k" type="password" placeholder="shelf key" aria-label="Shelf key" autocapitalize="off" autocorrect="off" spellcheck="false"><button type="submit">Open</button></form>
+    <p class="err" id="err" role="alert"></p>
+  </div>
+  <div id="pdf">
+    <h1 id="ptitle">PDF</h1>
+    <p>Opened. The file stays on this device.</p>
+    <div class="row"><a class="btn" id="popen" href="#">Open the PDF</a><a class="btn ghost" id="psave" href="#">Save it</a></div>
+  </div>
+  <a class="back" href="./">Back to the shelf</a>
+</main>
+<script>
+"use strict";
+var PAYLOAD = {"v":2,"kdf":"PBKDF2","hash":"SHA-256","iters":600000,"salt":"RHwYpVn3lqCtjWe6g0xuKw==","iv":"FDw+sxklDV2xq6Iy","ct":"OSoUtHHWT4hmvZeL0rSSdfmtqFfjsMgHexcycEB9g672tPaSqtkef65RGXO4HOAYSqrbBDexdNILbLv4Q3fGEq96LIcOvG5HiMjS0+BgiYvr+E2ilmBATIrtm6eFqJV6GzP3NgP8ueEVKXq+SekpmDuMCtj2vUEamsWrsI9WrdecKc78bnqTdG/Cfec4mJ7ptp+pM+/q4PMsEgKBEvZmiKoWELrUjfV4Fsz6ACyYwCQmJSxOBLZWhb/TQFZqLdvNQZaxluU70BY3YrZ9VHPqAksGnKiHQ2P+maTuvPmNSyqfM/YqzqXgS0WY0Ie512Kyh0b6WD04aSno8VIaeS5IZiE5kvANemCbtiqq5t1KQnP+AosVEtgCuZNwa77fkwZow+X9yjlk6fzMBRDv1V4MbD5BCnWtx9bCBVOup5YHpKJSo+aFZVKPEzNysTKb/O4Xq8jQ14wXqB3hS8SaXo7sRR+L2PPQ66y6F2rB/NXQUuVzgC00xo/s3dhNvfRe2Awo34idpynIVg/aD2tsOgCTM99M7ecfY9prcGYsZCJcW7B7zi8l5FXky2DmcT3N/ey7r2LfYBFHPr8qGi6fInG9Cj3RXNy96WpyikvtwHs1t/Au/5xoFZWI/miZLi8+teayhNgGWQJxS3Eaqy+LdlfwSeoIfQhe5PbLsNvNN7vrbzW+LjrAGr/wGuM26MCfX9m8Ltfl+pUkd55baKLot3h0/t/DKoNEKzVUd+AwKBTY/Wn19BIhGAEXE7XWWdyiNKDeUdQ1oGXcOgb0ADyQhiENAttA0EDs225F3VFIjol3FIY1GalXSwQtK9XBP6jd2v6uxzOB5iCHuDMOXvgO51dCu7zGnHXlhBBq/+dUEJLNqZhmrkE7+gJyx/ppKCCMBnvdhDgQNKTIqrHt9cV3uGjQ9ZTRaPKGY7RkH9SopsR/jEFEVRKaNjPG7DoOUVjFeFkkGN1J+VvheS1o9EZxfeOQqSqXG1smrUIbF9IMiLepxNNayj5r1e0DthZKKAn4YSR3yWz4Z6yu59GZ6DrY9f2Qc+KhIK+/giatTVzrkfxnLV9dtUHdsvxS0LiMg4o4rPrFjK3Fj32ktSFhBt8B4vQE3xrRGqYD/37nsA8njsqP8hbfmWSzgemZ98iWHF5ydI8zjhyUUg8qLRMCEzJW32hrv+oO4nQHpLp5KhAZ8RTjDpGgeojW22VcHa/70A/gISfUXUnKs9crKwlQQ8iwOXjhDk1ZiEqvR+7Ig3vFfK10tA9rpGkiXBaDwBym4nz15i9nIQ15kjWxo2p/pF5VazBkoetEntEkg09kxO1I9ucFEThBIFKKDBaa0PVro7Xo291i3slOmfzgfxS7P1fC0xa+ZIJsMGlMC9aVsK++xT57aOiSPg6GO7pi3LGCHAnpnNNzkAZNdRlSaFdFAUwo8hClXpYVMKe5hLyBkDppjLUUw9hS0pmafAevRmLNh1+6YF2TaUCqGhMRVFPEcsIyBPx5y5laGz0tXCtEDExYp2FhPUCgQR5j8kIIWckOQ5BE1unmiMw+PAayXjLgqBYf+BJ4RwFNvQ2Wm2L1WlihFTHXRJ1z6D7T2zYJIOgZmJFmNUZtDBmKCGwFjlavz/eSGr7mpztOhy111y703WlPQRpPpaxVrPfNvkU8xaScvwk/F2PItoFQlMF6uLtG3v2k0MP7VJYZbwO9sy5wNSezV9WTcWXTSsEapmKT0/YntDrw4Bbq6cl/PKYluc0kN4OVvvOUlSGU9wBdnUdmM4fhbLtD6s7KzijCOD9+VTNRODExaMAmvMGTbDMva+ek6BJeYX7DE3PEArb4GX8QPUFCC7wDiCn99AOyzmZQaxFXHm+/zg6UtKXSnHKHPFLs1WxskH3oEFEQYtlPFOSvdAtiHQYXLbIJHYl+f8qv9vf933NDyPrxNuitMPtFWoqadOdip43i3fWvJf+7Qh/+btwp1rjMRTGRjcwIh4slkS2VvqkhWe4Si0AuopRiPdeItS1t+FeqzNNUYtL1odwkDqSiPj1OBWFQdoafixvDq/9f6vTaUq6G69AVy88uK9/JMrzAdaxdVYBWGLzP86+eFMFkV8uUrtZZjjEEn/CLFeAeVYoUdwX1zTR5b+gDAMCEQBpN3cDFZXB1C4Op8bc7mdU9VEB6bRyan1X8/UPMnMzLOE3fObnTOWRAB7Z4MfWsksJq9sPpvgUaeSDLYmVG0oowZ4tKA4tnvjAvJiLiBYs8XceppjRzd8jh5I51+tloLyUl4FQ5lKXUJBTxC2zeTQH8MK0ftX95PD2H+mzCehsvWpRkeOeajzbceM7oZ2G6QOrKnPYq8sKPuqsXhzTW22N+ZhN7kxpM1cB2O2o1bicOPsXbO6U6cPVNm4RlMOdKPdCEPaCGvwFubnPgIZsXl1zhkRGKhCc1KFujJFY3R1lAeoGjeL8ut/P0dYxghCl8jRIfnoSomaUeubrd6kD8YfX88MZxXGfStQY1Diy6l2Au3mkKt3yDviTLwVCRJPvRpZ6Raz3DZkSn4L6WzTS20x79IIVjOyKPZWmyR8CPsyT+zAA1qODWfC37rSNuFy/ffynmZBMWVv5K2PqPCtD3Zf+vZOZx7RRVXDQGlQB76skuzfoHn7dRkIUO/HW1NBCvWNE4DplODWudhqXnYiVG6+Q1FJS8wCvvh3ba9FQLocIqQ/6/WApmckS1R9Emljd1GRsVLFO65xGvtBltQHK/tJcnRKjytFNTJ59B81JMBxdbdqE/pG7glaLZYlnF0vsQmhq0z8lj/Dj37ZFfzX1tJ+Zwa8tkH8RyMiprei70o8wM+dhHzhMIkI8y4KqcfBEl8RgckR/hvtEiRCMLmmpz0tNwx2xGbaJbjtb7mODQSqLk2nIlVY8dQ3WBUGSvIwMa2jUV1+9XqxuNVVGr4DtdfeCqrnriD3KvS7IhGzioB5VxGNPVRd8ur0L/K4eaOgoKzlLZRm6W1d0+PO4DBasc+J9jl7cgSZ2hC2jrXp2gfHgF4xV84lZr/GaKGA2yQ5PIEbI5ObMEiPXYryHhzwwioSIboGrel0Cp24aE+Q105OM2qTYEMtp9ZoihrP2Iwhp/tU8ldsqB3PkjyHb3E8EF+zG/Rylzhl3U6natOq4tQA6YK9NgfTZEwkEKIaaOno8IinnRpDP4F2Mo22lC0vt0SsHLZW0zyNyWaxmTMBcXwLV+s2jXQPWJqymUIp2gXaS1K5+h41KGvfkTAnZu+scXOqJuPVR1ZMNw7jlbayJWNwzGI9KBOfHcRPy3HRYC3jRXIGZ6nANFp0hRTaah3EEyvJAprpbqWTs9w5f65FC3gasA5lKkKgaqTkCUk0uLugPGA3MxOZyr+O6JR4j+//YBb2fnc+qAYKFbADA+6JgXMCbM7bIl/9J+LlGuC7GFxivdqoonWZQT5w==","type":"html"};
+
+function shelfB64(s){var b=atob(s),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a;}
+function shelfKeyFromText(t){t=(t||"").trim();var m=t.match(/[#&]k=([^&\s]+)/);if(m)t=decodeURIComponent(m[1]);return t.toLowerCase();}
+function shelfHashKey(){var m=(location.hash||"").match(/[#&]k=([^&]+)/);return m?decodeURIComponent(m[1]):null;}
+function shelfStored(){try{return localStorage.getItem("shelf.key");}catch(e){return null;}}
+function shelfStore(k){try{localStorage.setItem("shelf.key",k);}catch(e){}}
+function shelfForget(){try{localStorage.removeItem("shelf.key");}catch(e){}}
+async function shelfOpen(p,pass){
+  var base=await crypto.subtle.importKey("raw",new TextEncoder().encode(pass),"PBKDF2",false,["deriveKey"]);
+  var key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:shelfB64(p.salt),iterations:p.iters,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["decrypt"]);
+  return new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv:shelfB64(p.iv)},key,shelfB64(p.ct)));
+}
+
+var opened=false;
+function show(m,isErr){document.getElementById(isErr?"err":"msg").textContent=m;}
+async function unseal(pass,remembered){
+  show("Opening...");document.getElementById("err").textContent="";
+  var bytes;
+  try{bytes=await shelfOpen(PAYLOAD,pass);}catch(e){
+    if(remembered){shelfForget();show("The key saved on this device no longer opens this page. Paste the shelf key.");}
+    else{show("That key does not open this page.",true);show("Open it from your shelf, or paste the shelf key or link.");}
+    document.getElementById("k").focus();return;
+  }
+  opened=true;shelfStore(pass);
+  if(location.hash){try{history.replaceState(null,"",location.pathname+location.search);}catch(e){}}
+  if(PAYLOAD.type==="pdf"){
+    var box=JSON.parse(new TextDecoder().decode(bytes));
+    var url=URL.createObjectURL(new Blob([shelfB64(box.data)],{type:"application/pdf"}));
+    document.getElementById("lock").style.display="none";
+    document.getElementById("pdf").style.display="block";
+    document.getElementById("ptitle").textContent=box.name||"PDF";
+    document.title=box.name||"PDF";
+    var o=document.getElementById("popen"),s=document.getElementById("psave");
+    o.href=url;s.href=url;s.setAttribute("download",box.file||"file.pdf");
+    return;
+  }
+  var html=new TextDecoder().decode(bytes);
+  document.open();document.write(html);document.close();
+}
+document.getElementById("f").addEventListener("submit",function(e){e.preventDefault();var v=shelfKeyFromText(document.getElementById("k").value);if(v)unseal(v,false);});
+window.addEventListener("hashchange",function(){var h=shelfHashKey();if(h&&!opened)unseal(h,false);});
+(function(){var h=shelfHashKey();if(h){unseal(h,false);return;}var s=shelfStored();if(s){unseal(s,true);return;}document.getElementById("k").focus();})();
+</script>
+</body>
+</html>
